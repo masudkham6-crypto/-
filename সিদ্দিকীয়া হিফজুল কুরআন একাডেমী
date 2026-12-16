@@ -1,0 +1,880 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>সিদ্দিকীয়া হিফজুল কুরআন একাডেমী</title>
+<style>
+  :root {
+    --primary: #0f766e;
+    --primary-dark: #115e59;
+    --accent: #d97706;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #0f172a;
+    --muted: #64748b;
+    --danger: #dc2626;
+    --success: #16a34a;
+    --border: #e2e8f0;
+  }
+  * { box-sizing: border-box; font-family: system-ui, -apple-system, "Noto Sans Bengali", sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+
+  #loginView {
+    min-height: 100vh; display: flex; align-items: center; justify-content: center;
+    padding: 16px; background: linear-gradient(135deg, #0f766e, #064e3b);
+  }
+  .login-card {
+    background: var(--card); width: 100%; max-width: 420px; border-radius: 16px;
+    padding: 24px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+  }
+  .login-card h2 { margin: 6px 0 4px; color: var(--primary-dark); font-size: 20px; }
+  .login-card p { margin: 0 0 16px; color: var(--muted); font-size: 13px; }
+  .status-msg {
+    font-size: 12px; color: var(--danger); min-height: 18px; margin-bottom: 8px; font-weight: 600;
+  }
+
+  header {
+    background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+    color: #fff; padding: 14px 16px; position: sticky; top: 0; z-index: 20;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  header h1 { margin: 0; font-size: 16px; }
+  header small { font-size: 12px; opacity: 0.9; display: block; }
+  .badge { background: rgba(255,255,255,0.2); padding: 4px 10px; border-radius: 999px; font-size: 11px; }
+
+  .container { max-width: 980px; margin: 0 auto; padding: 14px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; }
+  @media (max-width: 640px) {
+    .grid-2, .grid-3 { grid-template-columns: 1fr; }
+  }
+
+  .card {
+    background: var(--card); border-radius: 14px; padding: 14px;
+    border: 1px solid var(--border); margin-bottom: 12px;
+  }
+  .stat-val { font-size: 22px; font-weight: 700; margin-top: 6px; color: var(--primary-dark); }
+  .stat-label { font-size: 12px; color: var(--muted); }
+
+  label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #334155; }
+  input, select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border);
+    border-radius: 10px; font-size: 14px; margin-bottom: 10px; background: #fff;
+  }
+  textarea { min-height: 76px; resize: vertical; }
+
+  button {
+    border: none; border-radius: 10px; padding: 10px 14px; font-size: 13px;
+    font-weight: 600; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;
+  }
+  .btn-primary { background: var(--primary); color: #fff; }
+  .btn-accent { background: var(--accent); color: #fff; }
+  .btn-danger { background: var(--danger); color: #fff; }
+  .btn-success { background: var(--success); color: #fff; }
+  .btn-outline { background: #fff; border: 1px solid var(--border); color: var(--text); }
+  .btn-sm { padding: 6px 10px; font-size: 12px; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 9px 8px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: #f8fafc; font-weight: 700; color: #334155; }
+
+  .pill { padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; }
+  .pill-ok { background: #dcfce7; color: #166534; }
+  .pill-bad { background: #fee2e2; color: #991b1b; }
+  .pill-info { background: #e0f2fe; color: #075985; }
+
+  nav.bottom-nav {
+    position: fixed; bottom: 0; left: 0; right: 0; background: #fff;
+    border-top: 1px solid var(--border); display: flex; justify-content: space-around;
+    padding: 6px 4px; z-index: 25;
+  }
+  nav.bottom-nav button {
+    background: none; flex-direction: column; gap: 2px; padding: 6px 6px;
+    font-size: 11px; color: var(--muted); border-radius: 8px;
+  }
+  nav.bottom-nav button.active { color: var(--primary); background: #f0fdfa; }
+
+  .hidden { display: none !important; }
+  .msg-box {
+    background: #fffbeb; border: 1px solid #fde68a; color: #78350f;
+    padding: 10px 12px; border-radius: 10px; font-size: 12px; margin-bottom: 10px;
+  }
+</style>
+</head>
+<body>
+
+<div id="loginView">
+  <div class="login-card">
+    <div style="font-size:28px;">🕌</div>
+    <h2>সিদ্দিকীয়া হিফজুল কুরআন একাডেমী</h2>
+    <p>রোল বেছে পিন দিয়ে প্রবেশ করুন</p>
+
+    <label>লগইন ধরন</label>
+    <select id="roleSelect" onchange="onRoleChange()">
+      <option value="admin">প্রিন্সিপাল / পূর্ণ অ্যাডমিন</option>
+      <option value="teacher">শিক্ষক (শুধু হাজিরা ও হিফজ)</option>
+    </select>
+
+    <div id="teacherSelectWrap" class="hidden">
+      <label>শিক্ষক নির্বাচন করুন</label>
+      <select id="teacherSelect"></select>
+    </div>
+
+    <label>পিন নম্বর</label>
+    <input type="text" id="pinInput" placeholder="অ্যাডমিন: 1234 | শিক্ষক: 1111" onkeydown="if(event.key==='Enter') handleLogin()" />
+
+    <div id="loginStatus" class="status-msg"></div>
+
+    <button type="button" class="btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="handleLogin()">
+      প্রবেশ করুন
+    </button>
+  </div>
+</div>
+
+<div id="appView" class="hidden">
+  <header>
+    <div>
+      <h1>সিদ্দিকীয়া হিফজুল কুরআন একাডেমী</h1>
+      <small id="userInfo"></small>
+    </div>
+    <div style="display:flex; align-items:center; gap:8px;">
+      <span class="badge" id="userBadge"></span>
+      <button type="button" class="btn-outline btn-sm" onclick="handleLogout()">বের হন</button>
+    </div>
+  </header>
+
+  <div class="container">
+    <section id="sec-home" class="sec-page admin-only">
+      <div class="grid-4" id="statsGrid"></div>
+      <div class="card">
+        <h3 style="margin-top:0;">আজকের ৩ সেশনের হাজিরা</h3>
+        <div id="sessionSummary"></div>
+      </div>
+      <div class="card">
+        <h3 style="margin-top:0;">সাম্প্রতিক হোয়াটসঅ্যাপ লগ</h3>
+        <div id="waSummary"></div>
+      </div>
+    </section>
+
+    <section id="sec-students" class="sec-page admin-only">
+      <div class="card">
+        <h3 style="margin-top:0;">নতুন শিক্ষার্থী ভর্তি</h3>
+        <div class="grid-2">
+          <div>
+            <label>শিক্ষার্থীর নাম *</label>
+            <input id="stName" placeholder="যেমন: আব্দুল্লাহ" />
+          </div>
+          <div>
+            <label>বিভাগ / শ্রেণী *</label>
+            <select id="stClass"></select>
+          </div>
+          <div>
+            <label>অভিভাবকের মোবাইল নম্বর *</label>
+            <input id="stPhone" placeholder="017XXXXXXXX" />
+          </div>
+          <div>
+            <label>মাসিক বেতন/ফি (টাকা)</label>
+            <input type="number" id="stFee" value="1000" />
+          </div>
+        </div>
+        <button type="button" class="btn-success" onclick="addStudent()">ভর্তি সম্পন্ন করুন</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">শিক্ষার্থী তালিকা</h3>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>নাম</th><th>বিভাগ / শ্রেণী</th><th>অভিভাবক</th><th>মাসিক ফি</th><th>অ্যাকশন</th></tr>
+            </thead>
+            <tbody id="studentRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-attendance" class="sec-page">
+      <div class="card">
+        <h3 style="margin-top:0;">দৈনিক হাজিরা (দিনে ৩ বার)</h3>
+        <div class="grid-2">
+          <div>
+            <label>তারিখ</label>
+            <input type="date" id="attDate" />
+          </div>
+          <div>
+            <label>হাজিরার সেশন</label>
+            <select id="attSession">
+              <option value="1st">১ম হাজিরা (সকাল)</option>
+              <option value="2nd">২য় হাজিরা (দুপুর)</option>
+              <option value="3rd">৩য় হাজিরা (বিকেল / সন্ধ্যা)</option>
+            </select>
+          </div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table>
+            <thead>
+              <tr><th>শিক্ষার্থী</th><th>বিভাগ / শ্রেণী</th><th>হাজিরা</th><th>অবস্থা</th></tr>
+            </thead>
+            <tbody id="attRows"></tbody>
+          </table>
+        </div>
+        <br />
+        <button type="button" class="btn-primary" onclick="saveAttendance()">হাজিরা সংরক্ষণ করুন</button>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">হিফজ পড়াশোনা (সবক / সাত সবক / আমপারা)</h3>
+        <div class="grid-2">
+          <div>
+            <label>শিক্ষার্থী</label>
+            <select id="hifzStudent"></select>
+          </div>
+          <div>
+            <label>পড়ার ধরন</label>
+            <select id="hifzType">
+              <option>সবক</option>
+              <option>সাত সবক</option>
+              <option>আমপারা / সবক-মঞ্জিল</option>
+            </select>
+          </div>
+          <div>
+            <label>কত নম্বর পৃষ্ঠা থেকে</label>
+            <input type="number" id="pageFrom" placeholder="যেমন: 12" />
+          </div>
+          <div>
+            <label>কত নম্বর পৃষ্ঠা পর্যন্ত</label>
+            <input type="number" id="pageTo" placeholder="যেমন: 15" />
+          </div>
+        </div>
+        <label>মন্তব্য / মান</label>
+        <input id="hifzNote" placeholder="যেমন: উত্তম / আরও রিভিশন লাগবে" />
+        <button type="button" class="btn-accent" onclick="addHifz()">হিফজ পড়া সংরক্ষণ করুন</button>
+
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr><th>তারিখ</th><th>শিক্ষার্থী</th><th>ধরন</th><th>পৃষ্ঠা</th><th>মন্তব্য</th></tr>
+            </thead>
+            <tbody id="hifzRows"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section id="sec-exams" class="sec-page admin-only">
+      <div class="card">
+        <h3 style="margin-top:0;">পরীক্ষার ফলাফল (অটোমেটিক রোল)</h3>
+        <div class="grid-3">
+          <div>
+            <label>শিক্ষার্থী</label>
+            <select id="resStudent"></select>
+          </div>
+          <div>
+            <label>পরীক্ষার নাম</label>
+            <input id="resExam" placeholder="যেমন: মাসিক পরীক্ষা" />
+          </div>
+          <div>
+            <label>প্রাপ্ত নম্বর</label>
+            <input type="number" id="resMarks" placeholder="88" />
+          </div>
+        </div>
+        <button type="button" class="btn-success" onclick="addResult()">ফলাফল যুক্ত ও অটো রোল তৈরি করুন</button>
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr><th>অটো রোল</th><th>শিক্ষার্থী</th><th>পরীক্ষা</th><th>প্রাপ্ত নম্বর</th></tr>
+            </thead>
+            <tbody id="resultRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">প্রতিদিনের হোমওয়ার্ক ও হোয়াটসঅ্যাপ শেয়ার</h3>
+        <div class="grid-2">
+          <div>
+            <label>বিভাগ / শ্রেণী</label>
+            <select id="hwClass"></select>
+          </div>
+          <div>
+            <label>তারিখ</label>
+            <input type="date" id="hwDate" />
+          </div>
+        </div>
+        <label>আজকের হোমওয়ার্ক</label>
+        <textarea id="hwText" placeholder="আজকের পড়া ও হোমওয়ার্ক লিখুন..."></textarea>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-primary" onclick="saveHomework(false)">হোমওয়ার্ক সেভ করুন</button>
+          <button type="button" class="btn-success" onclick="saveHomework(true)">হোয়াটসঅ্যাপে পাঠান/শেয়ার করুন</button>
+        </div>
+        <div id="hwList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="sec-finance" class="sec-page admin-only">
+      <div class="card">
+        <h3 style="margin-top:0;">বেতন আদায় (রশিদ নং ও পাতা নংসহ)</h3>
+        <div class="grid-2">
+          <div>
+            <label>শিক্ষার্থী</label>
+            <select id="feeStudent"></select>
+          </div>
+          <div>
+            <label>টাকার পরিমাণ</label>
+            <input type="number" id="feeAmount" placeholder="1000" />
+          </div>
+          <div>
+            <label>রশিদ নং *</label>
+            <input id="feeReceipt" placeholder="যেমন: রশিদ-১০৫" />
+          </div>
+          <div>
+            <label>বইয়ের পাতা নং *</label>
+            <input id="feePage" placeholder="যেমন: পাতা-১২" />
+          </div>
+        </div>
+        <label>মাস / বিবরণ</label>
+        <input id="feeNote" placeholder="যেমন: ডিসেম্বর মাসের বেতন" />
+        <button type="button" class="btn-success" onclick="addFee()">বেতন আদায় সেভ করুন</button>
+
+        <div style="overflow-x:auto; margin-top:12px;">
+          <table>
+            <thead>
+              <tr><th>তারিখ</th><th>শিক্ষার্থী</th><th>রশিদ নং</th><th>পাতা নং</th><th>টাকা</th></tr>
+            </thead>
+            <tbody id="feeRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">আলাদা আয় ও ব্যয়ের হিসাব</h3>
+        <div class="grid-3">
+          <div>
+            <label>হিসাবের ধরন</label>
+            <select id="txType">
+              <option value="income">আয় (বেতনের বাইরে)</option>
+              <option value="expense">ব্যয় / খরচ</option>
+            </select>
+          </div>
+          <div>
+            <label>টাকার পরিমাণ *</label>
+            <input type="number" id="txAmount" placeholder="500" />
+          </div>
+          <div>
+            <label>বিবরণ *</label>
+            <input id="txDesc" placeholder="যেমন: বিদ্যুৎ বিল / ডোনেশন / বাজার" />
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="addLedger()">হিসাব যুক্ত করুন</button>
+
+        <div id="ledgerSummary" style="margin-top:12px; font-size:13px; font-weight:600;"></div>
+        <div style="overflow-x:auto; margin-top:10px;">
+          <table>
+            <thead>
+              <tr><th>তারিখ</th><th>ধরন</th><th>বিবরণ</th><th>টাকা</th></tr>
+            </thead>
+            <tbody id="ledgerRows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">হোয়াটসঅ্যাপ গ্রুপ / অভিভাবক মেসেজ</h3>
+        <label>মেসেজ লিখুন</label>
+        <textarea id="waInput" placeholder="সিদ্দিকীয়া হিফজুল কুরআন একাডেমী-এর অভিভাবকবৃন্দ..."></textarea>
+        <button type="button" class="btn-success" onclick="sendWhatsApp()">WhatsApp-এ খুলুন ও লগ সেভ করুন</button>
+        <div id="waList" style="margin-top:12px;"></div>
+      </div>
+    </section>
+
+    <section id="sec-settings" class="sec-page admin-only">
+      <div class="card">
+        <h3 style="margin-top:0;">শিক্ষক যুক্ত করুন (শুধু হাজিরা ও হিফজ)</h3>
+        <div class="grid-2">
+          <div>
+            <label>শিক্ষকের নাম</label>
+            <input id="tName" placeholder="যেমন: হাফেজ কারী বিল্লাল" />
+          </div>
+          <div>
+            <label>শিক্ষকের পিন</label>
+            <input id="tPin" placeholder="যেমন: 3333" />
+          </div>
+        </div>
+        <button type="button" class="btn-primary" onclick="addTeacher()">শিক্ষক যুক্ত করুন</button>
+        <div id="teacherList" style="margin-top:12px;"></div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">ব্যাকআপ ও রিস্টোর</h3>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button type="button" class="btn-success" onclick="exportBackup()">ব্যাকআপ ডাউনলোড</button>
+          <label class="btn-outline" style="margin:0; cursor:pointer;">
+            ব্যাকআপ আপলোড
+            <input type="file" accept=".json" style="display:none;" onchange="importBackup(event)" />
+          </label>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" id="b-home" class="admin-only" onclick="openSection('home')">🏠<span>হোম</span></button>
+    <button type="button" id="b-students" class="admin-only" onclick="openSection('students')">👨‍🎓<span>শিক্ষার্থী</span></button>
+    <button type="button" id="b-attendance" onclick="openSection('attendance')">✅<span>হাজিরা/হিফজ</span></button>
+    <button type="button" id="b-exams" class="admin-only" onclick="openSection('exams')">📝<span>পরীক্ষা/HW</span></button>
+    <button type="button" id="b-finance" class="admin-only" onclick="openSection('finance')">🧾<span>আয়-ব্যয়</span></button>
+    <button type="button" id="b-settings" class="admin-only" onclick="openSection('settings')">⚙️<span>শিক্ষক</span></button>
+  </nav>
+</div>
+
+<script>
+const DB_KEY = "siddiqiya_fresh_v3";
+const ADMIN_PIN = "1234";
+const CLASSES = ["হিফজ বিভাগ", "প্লে", "নার্সারি", "১ম শ্রেণী", "২য় শ্রেণী", "৩য় শ্রেণী", "৪র্থ শ্রেণী", "৫ম শ্রেণী"];
+
+const initialState = {
+  teachers: [{ id: "t_default", name: "হিফজ শিক্ষক", pin: "1111" }],
+  students: [
+    { id: "s_1", name: "মোঃ জুবায়ের", cls: "হিফজ বিভাগ", phone: "01711000001", fee: 1200 },
+    { id: "s_2", name: "মোঃ ইয়াসিন", cls: "প্লে", phone: "01711000002", fee: 1000 }
+  ],
+  attendance: {},
+  hifz: [],
+  results: [],
+  homework: [],
+  fees: [],
+  ledger: [],
+  waLogs: []
+};
+
+function makeInitial() {
+  return JSON.parse(JSON.stringify(initialState));
+}
+
+function readState() {
+  try {
+    const raw = localStorage.getItem(DB_KEY);
+    return raw ? Object.assign(makeInitial(), JSON.parse(raw)) : makeInitial();
+  } catch (e) {
+    return makeInitial();
+  }
+}
+
+function writeState() {
+  try {
+    localStorage.setItem(DB_KEY, JSON.stringify(state));
+  } catch (e) {}
+}
+
+let state = readState();
+let currentUser = null;
+
+function cleanPin(val) {
+  const bn = "০১২৩৪৫৬৭৮৯";
+  return String(val || "").replace(/[০-৯]/g, ch => bn.indexOf(ch)).replace(/\s+/g, "");
+}
+
+function populateClasses() {
+  document.getElementById("stClass").innerHTML = CLASSES.map(c => `<option value="${c}">${c}</option>`).join("");
+  document.getElementById("hwClass").innerHTML =
+    `<option value="সকল বিভাগ ও শ্রেণী">সকল বিভাগ ও শ্রেণী</option>` +
+    CLASSES.map(c => `<option value="${c}">${c}</option>`).join("");
+}
+populateClasses();
+
+function onRoleChange() {
+  const role = document.getElementById("roleSelect").value;
+  document.getElementById("teacherSelectWrap").classList.toggle("hidden", role !== "teacher");
+  document.getElementById("teacherSelect").innerHTML = state.teachers
+    .map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+  document.getElementById("loginStatus").textContent = "";
+}
+onRoleChange();
+
+function handleLogin() {
+  const role = document.getElementById("roleSelect").value;
+  const pin = cleanPin(document.getElementById("pinInput").value);
+  const statusEl = document.getElementById("loginStatus");
+
+  if (!pin) {
+    statusEl.textContent = "পিন নম্বর লিখুন (অ্যাডমিন: 1234, শিক্ষক: 1111)।";
+    return;
+  }
+
+  if (role === "admin") {
+    if (pin !== ADMIN_PIN) {
+      statusEl.textContent = "ভুল অ্যাডমিন পিন! সঠিক পিন 1234 দিন।";
+      return;
+    }
+    currentUser = { role: "admin", name: "প্রিন্সিপাল / অ্যাডমিন" };
+  } else {
+    const tid = document.getElementById("teacherSelect").value;
+    const teacher = state.teachers.find(t => t.id === tid);
+    if (!teacher || pin !== cleanPin(teacher.pin)) {
+      statusEl.textContent = "ভুল শিক্ষক পিন! ডিফল্ট পিন 1111 দিন।";
+      return;
+    }
+    currentUser = { role: "teacher", name: teacher.name };
+  }
+
+  statusEl.textContent = "";
+  document.getElementById("loginView").classList.add("hidden");
+  document.getElementById("appView").classList.remove("hidden");
+  setupRoleUI();
+  setTodayInputs();
+  renderDashboard();
+}
+
+function handleLogout() {
+  currentUser = null;
+  document.getElementById("pinInput").value = "";
+  document.getElementById("loginStatus").textContent = "";
+  document.getElementById("appView").classList.add("hidden");
+  document.getElementById("loginView").classList.remove("hidden");
+}
+
+function setupRoleUI() {
+  const isAdmin = currentUser.role === "admin";
+  document.getElementById("userBadge").textContent = isAdmin ? "পূর্ণ অ্যাডমিন" : "শিক্ষক (সীমিত)";
+  document.getElementById("userInfo").textContent = "লগইন: " + currentUser.name;
+  document.querySelectorAll(".admin-only").forEach(el => {
+    el.classList.toggle("hidden", !isAdmin);
+  });
+  openSection(isAdmin ? "home" : "attendance");
+}
+
+function openSection(sec) {
+  if (currentUser && currentUser.role === "teacher" && sec !== "attendance") {
+    sec = "attendance";
+  }
+  document.querySelectorAll(".sec-page").forEach(p => p.classList.add("hidden"));
+  const page = document.getElementById("sec-" + sec);
+  if (page) page.classList.remove("hidden");
+
+  document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
+  const btn = document.getElementById("b-" + sec);
+  if (btn) btn.classList.add("active");
+}
+
+function setTodayInputs() {
+  const today = new Date().toISOString().slice(0, 10);
+  document.getElementById("attDate").value = today;
+  document.getElementById("hwDate").value = today;
+  document.getElementById("attDate").onchange = renderAttendance;
+  document.getElementById("attSession").onchange = renderAttendance;
+}
+
+function addStudent() {
+  const name = document.getElementById("stName").value.trim();
+  const cls = document.getElementById("stClass").value;
+  const phone = document.getElementById("stPhone").value.trim();
+  const fee = Number(cleanPin(document.getElementById("stFee").value)) || 0;
+  if (!name || !phone) {
+    alert("শিক্ষার্থীর নাম ও অভিভাবকের মোবাইল নম্বর দিন।");
+    return;
+  }
+  state.students.push({ id: "s_" + Date.now(), name, cls, phone, fee });
+  document.getElementById("stName").value = "";
+  document.getElementById("stPhone").value = "";
+  writeState();
+  renderDashboard();
+}
+
+function removeStudent(id) {
+  if (!confirm("শিক্ষার্থীর তথ্য মুছে ফেলতে চান?")) return;
+  state.students = state.students.filter(s => s.id !== id);
+  writeState();
+  renderDashboard();
+}
+
+function renderAttendance() {
+  const d = document.getElementById("attDate").value;
+  const s = document.getElementById("attSession").value;
+  const rec = state.attendance[d + "__" + s] || {};
+  document.getElementById("attRows").innerHTML = state.students.map(st => {
+    const val = rec[st.id] || "P";
+    return `
+      <tr>
+        <td><strong>${st.name}</strong></td>
+        <td>${st.cls}</td>
+        <td>
+          <select class="att-choice" data-id="${st.id}" style="margin:0; padding:6px;">
+            <option value="P" ${val === "P" ? "selected" : ""}>উপস্থিত</option>
+            <option value="A" ${val === "A" ? "selected" : ""}>অনুপস্থিত</option>
+          </select>
+        </td>
+        <td><span class="pill ${val === "P" ? "pill-ok" : "pill-bad"}">${val === "P" ? "উপস্থিত" : "অনুপস্থিত"}</span></td>
+      </tr>
+    `;
+  }).join("");
+}
+
+function saveAttendance() {
+  const d = document.getElementById("attDate").value;
+  const s = document.getElementById("attSession").value;
+  const key = d + "__" + s;
+  state.attendance[key] = state.attendance[key] || {};
+  document.querySelectorAll(".att-choice").forEach(el => {
+    state.attendance[key][el.dataset.id] = el.value;
+  });
+  writeState();
+  renderDashboard();
+  alert("হাজিরা সংরক্ষণ করা হয়েছে!");
+}
+
+function addHifz() {
+  const sid = document.getElementById("hifzStudent").value;
+  const type = document.getElementById("hifzType").value;
+  const pFrom = cleanPin(document.getElementById("pageFrom").value);
+  const pTo = cleanPin(document.getElementById("pageTo").value);
+  const note = document.getElementById("hifzNote").value.trim();
+  const st = state.students.find(x => x.id === sid);
+  if (!st || !pFrom || !pTo) {
+    alert("শিক্ষার্থী এবং কত পৃষ্ঠা থেকে কত পৃষ্ঠা তা দিন।");
+    return;
+  }
+  state.hifz.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    studentName: st.name,
+    type,
+    pages: `${pFrom} নং পৃষ্ঠা থেকে ${pTo} নং পৃষ্ঠা`,
+    note: note || "-"
+  });
+  document.getElementById("pageFrom").value = "";
+  document.getElementById("pageTo").value = "";
+  document.getElementById("hifzNote").value = "";
+  writeState();
+  renderDashboard();
+}
+
+function addResult() {
+  const sid = document.getElementById("resStudent").value;
+  const exam = document.getElementById("resExam").value.trim();
+  const marks = Number(cleanPin(document.getElementById("resMarks").value));
+  const st = state.students.find(x => x.id === sid);
+  if (!st || !exam || Number.isNaN(marks)) {
+    alert("শিক্ষার্থী, পরীক্ষার নাম ও প্রাপ্ত নম্বর দিন।");
+    return;
+  }
+  state.results.push({ id: Date.now(), studentName: st.name, exam, marks });
+  state.results.sort((a, b) => b.marks - a.marks);
+  state.results.forEach((r, idx) => { r.roll = idx + 1; });
+
+  document.getElementById("resExam").value = "";
+  document.getElementById("resMarks").value = "";
+  writeState();
+  renderDashboard();
+}
+
+function saveHomework(openWa) {
+  const cls = document.getElementById("hwClass").value;
+  const date = document.getElementById("hwDate").value;
+  const text = document.getElementById("hwText").value.trim();
+  if (!text) {
+    alert("হোমওয়ার্ক লিখুন।");
+    return;
+  }
+  state.homework.unshift({ cls, date, text });
+  writeState();
+  renderDashboard();
+  if (openWa) {
+    const msg = `*সিদ্দিকীয়া হিফজুল কুরআন একাডেমী*\nতারিখ: ${date}\nবিভাগ/শ্রেণী: ${cls}\nহোমওয়ার্ক: ${text}`;
+    window.open("https://wa.me/?text=" + encodeURIComponent(msg), "_blank");
+  }
+  document.getElementById("hwText").value = "";
+}
+
+function addFee() {
+  const sid = document.getElementById("feeStudent").value;
+  const amount = Number(cleanPin(document.getElementById("feeAmount").value));
+  const receipt = document.getElementById("feeReceipt").value.trim();
+  const page = document.getElementById("feePage").value.trim();
+  const note = document.getElementById("feeNote").value.trim();
+  const st = state.students.find(x => x.id === sid);
+  if (!st || !amount || !receipt || !page) {
+    alert("শিক্ষার্থী, টাকা, রশিদ নং ও পাতা নং দিন।");
+    return;
+  }
+  state.fees.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    studentName: st.name,
+    receipt,
+    page,
+    amount,
+    note
+  });
+  document.getElementById("feeAmount").value = "";
+  document.getElementById("feeReceipt").value = "";
+  document.getElementById("feePage").value = "";
+  document.getElementById("feeNote").value = "";
+  writeState();
+  renderDashboard();
+}
+
+function addLedger() {
+  const type = document.getElementById("txType").value;
+  const amount = Number(cleanPin(document.getElementById("txAmount").value));
+  const desc = document.getElementById("txDesc").value.trim();
+  if (!amount || !desc) {
+    alert("টাকার পরিমাণ ও বিবরণ দিন।");
+    return;
+  }
+  state.ledger.unshift({
+    date: new Date().toISOString().slice(0, 10),
+    type,
+    amount,
+    desc
+  });
+  document.getElementById("txAmount").value = "";
+  document.getElementById("txDesc").value = "";
+  writeState();
+  renderDashboard();
+}
+
+function sendWhatsApp() {
+  const text = document.getElementById("waInput").value.trim();
+  if (!text) {
+    alert("মেসেজ লিখুন।");
+    return;
+  }
+  state.waLogs.unshift({ time: new Date().toLocaleString("bn-BD"), text });
+  writeState();
+  renderDashboard();
+  window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank");
+}
+
+function addTeacher() {
+  const name = document.getElementById("tName").value.trim();
+  const pin = cleanPin(document.getElementById("tPin").value);
+  if (!name || !pin) {
+    alert("শিক্ষকের নাম ও পিন দিন।");
+    return;
+  }
+  state.teachers.push({ id: "t_" + Date.now(), name, pin });
+  document.getElementById("tName").value = "";
+  document.getElementById("tPin").value = "";
+  onRoleChange();
+  writeState();
+  renderDashboard();
+}
+
+function exportBackup() {
+  const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "siddiqiya-backup-" + new Date().toISOString().slice(0, 10) + ".json";
+  a.click();
+}
+
+function importBackup(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      state = Object.assign(makeInitial(), JSON.parse(reader.result));
+      writeState();
+      onRoleChange();
+      renderDashboard();
+      alert("ব্যাকআপ রিস্টোর হয়েছে!");
+    } catch (err) {
+      alert("সঠিক ব্যাকআপ ফাইল নয়।");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderDashboard() {
+  const today = new Date().toISOString().slice(0, 10);
+  const feeTotal = state.fees.reduce((sum, item) => sum + item.amount, 0);
+  const otherIncome = state.ledger.filter(x => x.type === "income").reduce((sum, item) => sum + item.amount, 0);
+  const expenseTotal = state.ledger.filter(x => x.type === "expense").reduce((sum, item) => sum + item.amount, 0);
+  const totalIncome = feeTotal + otherIncome;
+  const balance = totalIncome - expenseTotal;
+
+  let presentTotal = 0;
+  ["1st", "2nd", "3rd"].forEach(ses => {
+    const rec = state.attendance[today + "__" + ses] || {};
+    presentTotal += Object.values(rec).filter(v => v === "P").length;
+  });
+
+  document.getElementById("statsGrid").innerHTML = `
+    <div class="card"><div class="stat-label">মোট শিক্ষার্থী</div><div class="stat-val">${state.students.length}</div></div>
+    <div class="card"><div class="stat-label">মোট আয় (বেতনসহ)</div><div class="stat-val">৳${totalIncome}</div></div>
+    <div class="card"><div class="stat-label">মোট ব্যয়</div><div class="stat-val" style="color:#dc2626;">৳${expenseTotal}</div></div>
+    <div class="card"><div class="stat-label">অবশিষ্ট ব্যালেন্স</div><div class="stat-val">৳${balance}</div></div>
+  `;
+
+  document.getElementById("sessionSummary").innerHTML = ["1st", "2nd", "3rd"].map((ses, idx) => {
+    const rec = state.attendance[today + "__" + ses] || {};
+    const p = Object.values(rec).filter(v => v === "P").length;
+    const a = Object.values(rec).filter(v => v === "A").length;
+    return `<span class="pill pill-info" style="margin-right:6px;">${idx + 1}ম সেশন: উপস্থিত ${p}, অনুপস্থিত ${a}</span>`;
+  }).join("");
+
+  document.getElementById("waSummary").innerHTML = state.waLogs.slice(0, 5).map(w => `
+    <div style="padding:8px 0; border-bottom:1px solid #e2e8f0; font-size:13px;">
+      <small style="color:#64748b">${w.time}</small><br>${w.text}
+    </div>
+  `).join("") || "<small style='color:#64748b'>এখনো কোনো লগ নেই।</small>";
+
+  const studentOpts = state.students.map(s => `<option value="${s.id}">${s.name} (${s.cls})</option>`).join("");
+  document.getElementById("hifzStudent").innerHTML = studentOpts;
+  document.getElementById("resStudent").innerHTML = studentOpts;
+  document.getElementById("feeStudent").innerHTML = studentOpts;
+
+  document.getElementById("studentRows").innerHTML = state.students.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.cls}</td>
+      <td>${s.phone}</td>
+      <td>৳${s.fee}</td>
+      <td><button type="button" class="btn-danger btn-sm" onclick="removeStudent('${s.id}')">মুছুন</button></td>
+    </tr>
+  `).join("");
+
+  renderAttendance();
+
+  document.getElementById("hifzRows").innerHTML = state.hifz.map(h => `
+    <tr><td>${h.date}</td><td>${h.studentName}</td><td>${h.type}</td><td>${h.pages}</td><td>${h.note}</td></tr>
+  `).join("");
+
+  document.getElementById("resultRows").innerHTML = state.results.map(r => `
+    <tr><td><span class="pill pill-ok">রোল #${r.roll}</span></td><td>${r.studentName}</td><td>${r.exam}</td><td><strong>${r.marks}</strong></td></tr>
+  `).join("");
+
+  document.getElementById("hwList").innerHTML = state.homework.map(h => `
+    <div class="msg-box"><strong>${h.cls}</strong> (${h.date})<br>${h.text}</div>
+  `).join("");
+
+  document.getElementById("feeRows").innerHTML = state.fees.map(f => `
+    <tr><td>${f.date}</td><td>${f.studentName}</td><td>${f.receipt}</td><td>${f.page}</td><td><strong>৳${f.amount}</strong></td></tr>
+  `).join("");
+
+  document.getElementById("ledgerSummary").innerHTML =
+    `বেতন আদায়: ৳${feeTotal} | অন্যান্য আয়: ৳${otherIncome} | মোট ব্যয়: ৳${expenseTotal} | ব্যালেন্স: ৳${balance}`;
+
+  document.getElementById("ledgerRows").innerHTML = state.ledger.map(x => `
+    <tr>
+      <td>${x.date}</td>
+      <td><span class="pill ${x.type === "income" ? "pill-ok" : "pill-bad"}">${x.type === "income" ? "আয়" : "ব্যয়"}</span></td>
+      <td>${x.desc}</td>
+      <td><strong>৳${x.amount}</strong></td>
+    </tr>
+  `).join("");
+
+  document.getElementById("waList").innerHTML = state.waLogs.map(w => `
+    <div class="msg-box"><small>${w.time}</small><br>${w.text}</div>
+  `).join("");
+
+  document.getElementById("teacherList").innerHTML = state.teachers.map(t => `
+    <div style="padding:6px 0; border-bottom:1px solid #e2e8f0; font-size:13px;">
+      👨‍🏫 <strong>${t.name}</strong> — পিন: <code>${t.pin}</code>
+    </div>
+  `).join("");
+}
+</script>
+</body>
+</html>
