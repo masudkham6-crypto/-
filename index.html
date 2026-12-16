@@ -105,7 +105,6 @@
 </head>
 <body>
 
-<!-- LOGIN -->
 <div id="loginScreen">
   <div class="login-box">
     <div style="font-size:28px;">🕌</div>
@@ -124,7 +123,7 @@
     </div>
 
     <label>পিন নম্বর</label>
-    <input type="password" id="loginPin" placeholder="অ্যাডমিন: 1234 | শিক্ষক: 1111" />
+    <input type="text" id="loginPin" placeholder="অ্যাডমিন: 1234 | শিক্ষক: 1111" />
 
     <button class="btn-primary" style="width:100%; justify-content:center; padding:12px;" onclick="doLogin()">
       প্রবেশ করুন
@@ -132,7 +131,6 @@
   </div>
 </div>
 
-<!-- APP -->
 <div id="appScreen" class="hidden">
   <header>
     <div>
@@ -146,7 +144,6 @@
   </header>
 
   <div class="container">
-    <!-- HOME (Admin only) -->
     <section id="tab-home" class="tab-view admin-only">
       <div class="grid-4" id="dashStats"></div>
       <div class="card">
@@ -159,7 +156,6 @@
       </div>
     </section>
 
-    <!-- STUDENTS (Admin only) -->
     <section id="tab-students" class="tab-view admin-only">
       <div class="card">
         <h3 style="margin-top:0;">নতুন শিক্ষার্থী ভর্তি</h3>
@@ -202,7 +198,6 @@
       </div>
     </section>
 
-    <!-- ATTENDANCE & HIFZ STUDY (Admin + Teacher) -->
     <section id="tab-attendance" class="tab-view">
       <div class="card">
         <h3 style="margin-top:0;">দৈনিক হাজিরা (দিনে ৩ বার)</h3>
@@ -271,7 +266,6 @@
       </div>
     </section>
 
-    <!-- EXAMS & HOMEWORK (Admin only) -->
     <section id="tab-exams" class="tab-view admin-only">
       <div class="card">
         <h3 style="margin-top:0;">পরীক্ষার ফলাফল (অটোমেটিক রোল / স্থান নির্ণয়)</h3>
@@ -328,7 +322,6 @@
       </div>
     </section>
 
-    <!-- FINANCE & WHATSAPP GROUP (Admin only) -->
     <section id="tab-finance" class="tab-view admin-only">
       <div class="card">
         <h3 style="margin-top:0;">বেতন আদায় (রশিদ নং ও পাতা নংসহ)</h3>
@@ -373,7 +366,6 @@
       </div>
     </section>
 
-    <!-- SETTINGS & TEACHER PERMISSION (Admin only) -->
     <section id="tab-settings" class="tab-view admin-only">
       <div class="card">
         <h3 style="margin-top:0;">শিক্ষক যুক্ত করুন (শুধু হাজিরা ও হিফজ পড়াশোনার অনুমতি)</h3>
@@ -435,26 +427,79 @@ const defaultData = {
   waLogs: []
 };
 
+function cloneDefault() {
+  return JSON.parse(JSON.stringify(defaultData));
+}
+
 let db = loadDB();
 let sessionUser = null;
 
 function loadDB() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    return raw ? { ...defaultData, ...JSON.parse(raw) } : structuredClone(defaultData);
-  } catch {
-    return structuredClone(defaultData);
+    return raw ? Object.assign(cloneDefault(), JSON.parse(raw)) : cloneDefault();
+  } catch (e) {
+    return cloneDefault();
   }
 }
+
 function saveDB() {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+  } catch (e) {}
+}
+
+function toEnglishDigits(str) {
+  const bn = "০১২৩৪৫৬৭৮৯";
+  return String(str || "").replace(/[০-৯]/g, d => bn.indexOf(d)).trim();
 }
 
 function toggleTeacherSelect() {
   const role = document.getElementById("loginRole").value;
   document.getElementById("teacherPickBox").classList.toggle("hidden", role !== "teacher");
   document.getElementById("loginTeacherId").innerHTML =
-    db.teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join(""); } toggleTeacherSelect();  function doLogin() { const role = document.getElementById("loginRole").value; const pin = document.getElementById("loginPin").value.trim();  if (role === "admin") { if (pin !== ADMIN_PIN) { alert("ভুল অ্যাডমিন পিন! (ডিফল্ট: 1234)"); return; } sessionUser = { role: "admin", name: "প্রিন্সিপাল / অ্যাডমিন" }; } else { const tid = document.getElementById("loginTeacherId").value; const t = db.teachers.find(x => x.id === tid); if (!t \vert{}\vert{} pin !== t.pin) { alert("ভুল শিক্ষক পিন! (ডিফল্ট: 1111)"); return; } sessionUser = { role: "teacher", name: t.name }; }  document.getElementById("loginScreen").classList.add("hidden"); document.getElementById("appScreen").classList.remove("hidden"); applyPermissions(); initDates(); renderAll(); }  function logout() { sessionUser = null; document.getElementById("loginPin").value = ""; document.getElementById("appScreen").classList.add("hidden"); document.getElementById("loginScreen").classList.remove("hidden"); }  function applyPermissions() { const isAdmin = sessionUser.role === "admin"; document.getElementById("roleBadge").textContent = isAdmin ? "পূর্ণ অ্যাডমিন" : "শিক্ষক (সীমিত)"; document.getElementById("headerSub").textContent = `লগইন: ${sessionUser.name}`;
+    db.teachers.map(t => `<option value="${t.id}">${t.name}</option>`).join("");
+}
+toggleTeacherSelect();
+
+function doLogin() {
+  const role = document.getElementById("loginRole").value;
+  const pin = toEnglishDigits(document.getElementById("loginPin").value);
+
+  if (role === "admin") {
+    if (pin !== ADMIN_PIN) {
+      alert("ভুল অ্যাডমিন পিন! সঠিক পিন দিন: 1234");
+      return;
+    }
+    sessionUser = { role: "admin", name: "প্রিন্সিপাল / অ্যাডমিন" };
+  } else {
+    const tid = document.getElementById("loginTeacherId").value;
+    const t = db.teachers.find(x => x.id === tid);
+    if (!t || pin !== toEnglishDigits(t.pin)) {
+      alert("ভুল শিক্ষক পিন! ডিফল্ট পিন দিন: 1111");
+      return;
+    }
+    sessionUser = { role: "teacher", name: t.name };
+  }
+
+  document.getElementById("loginScreen").classList.add("hidden");
+  document.getElementById("appScreen").classList.remove("hidden");
+  applyPermissions();
+  initDates();
+  renderAll();
+}
+
+function logout() {
+  sessionUser = null;
+  document.getElementById("loginPin").value = "";
+  document.getElementById("appScreen").classList.add("hidden");
+  document.getElementById("loginScreen").classList.remove("hidden");
+}
+
+function applyPermissions() {
+  const isAdmin = sessionUser.role === "admin";
+  document.getElementById("roleBadge").textContent = isAdmin ? "পূর্ণ অ্যাডমিন" : "শিক্ষক (সীমিত)";
+  document.getElementById("headerSub").textContent = `লগইন: ${sessionUser.name}`;
   document.querySelectorAll(".admin-only").forEach(el => {
     el.classList.toggle("hidden", !isAdmin);
   });
@@ -462,14 +507,16 @@ function toggleTeacherSelect() {
 }
 
 function switchTab(tab) {
-  if (sessionUser?.role === "teacher" && tab !== "attendance") {
+  if (sessionUser && sessionUser.role === "teacher" && tab !== "attendance") {
     alert("শিক্ষক হিসেবে আপনার শুধু হাজিরা ও হিফজ পড়াশোনার অনুমতি আছে।");
     tab = "attendance";
   }
   document.querySelectorAll(".tab-view").forEach(v => v.classList.add("hidden"));
-  document.getElementById("tab-" + tab)?.classList.remove("hidden");
+  const target = document.getElementById("tab-" + tab);
+  if (target) target.classList.remove("hidden");
   document.querySelectorAll("nav.bottom-nav button").forEach(b => b.classList.remove("active"));
-  document.getElementById("nav-" + tab)?.classList.add("active");
+  const navBtn = document.getElementById("nav-" + tab);
+  if (navBtn) navBtn.classList.add("active");
 }
 
 function initDates() {
@@ -484,7 +531,7 @@ function addStudent() {
   const name = document.getElementById("stName").value.trim();
   const dept = document.getElementById("stDept").value;
   const phone = document.getElementById("stPhone").value.trim();
-  const fee = Number(document.getElementById("stFee").value) || 0;
+  const fee = Number(toEnglishDigits(document.getElementById("stFee").value)) || 0;
   if (!name || !phone) {
     alert("নাম ও অভিভাবকের মোবাইল নম্বর দিন।");
     return;
@@ -541,8 +588,8 @@ function saveAttendance() {
 function addHifzRecord() {
   const sid = document.getElementById("hifzStudent").value;
   const type = document.getElementById("hifzType").value;
-  const pFrom = document.getElementById("pageFrom").value.trim();
-  const pTo = document.getElementById("pageTo").value.trim();
+  const pFrom = toEnglishDigits(document.getElementById("pageFrom").value);
+  const pTo = toEnglishDigits(document.getElementById("pageTo").value);
   const note = document.getElementById("hifzNote").value.trim();
   const st = db.students.find(x => x.id === sid);
   if (!st || !pFrom || !pTo) {
@@ -566,7 +613,7 @@ function addHifzRecord() {
 function addResultAutoRank() {
   const sid = document.getElementById("resStudent").value;
   const exam = document.getElementById("resExam").value.trim();
-  const marks = Number(document.getElementById("resMarks").value);
+  const marks = Number(toEnglishDigits(document.getElementById("resMarks").value));
   const st = db.students.find(x => x.id === sid);
   if (!st || !exam || Number.isNaN(marks)) {
     alert("শিক্ষার্থী, পরীক্ষা ও প্রাপ্ত নম্বর দিন।");
@@ -594,14 +641,15 @@ function saveHomework(openWhatsApp) {
   saveDB();
   renderAll();
   if (openWhatsApp) {
-    const msg = `*সিদ্দিকীয়া হিফজুল কুরআন একাডেমী*\nতারিখ: ${date}\nবিভাগ: ${cls}\nহোমওয়ার্ক: ${text}`; window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
+    const msg = `*সিদ্দিকীয়া হিফজুল কুরআন একাডেমী*\nতারিখ: ${date}\nবিভাগ: ${cls}\nহোমওয়ার্ক: ${text}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, "_blank");
   }
   document.getElementById("hwText").value = "";
 }
 
 function addFeeRecord() {
   const sid = document.getElementById("feeStudent").value;
-  const amount = Number(document.getElementById("feeAmount").value);
+  const amount = Number(toEnglishDigits(document.getElementById("feeAmount").value));
   const receiptNo = document.getElementById("feeReceiptNo").value.trim();
   const pageNo = document.getElementById("feePageNo").value.trim();
   const note = document.getElementById("feeNote").value.trim();
@@ -635,4 +683,123 @@ function sendWhatsAppGroup() {
   db.waLogs.unshift({ time: new Date().toLocaleString("bn-BD"), text });
   saveDB();
   renderAll();
-  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank"); }  function addTeacher() { const name = document.getElementById("newTeacherName").value.trim(); const pin = document.getElementById("newTeacherPin").value.trim(); if (!name \vert{}\vert{} !pin) { alert("শিক্ষকের নাম ও পিন দিন।"); return; } db.teachers.push({ id: "t_" + Date.now(), name, pin }); document.getElementById("newTeacherName").value = ""; document.getElementById("newTeacherPin").value = ""; toggleTeacherSelect(); saveDB(); renderAll(); }  function exportData() { const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" }); const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `siddiqiya-backup-${new Date().toISOString().slice(0,
+  window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, "_blank");
+}
+
+function addTeacher() {
+  const name = document.getElementById("newTeacherName").value.trim();
+  const pin = toEnglishDigits(document.getElementById("newTeacherPin").value);
+  if (!name || !pin) {
+    alert("শিক্ষকের নাম ও পিন দিন।");
+    return;
+  }
+  db.teachers.push({ id: "t_" + Date.now(), name, pin });
+  document.getElementById("newTeacherName").value = "";
+  document.getElementById("newTeacherPin").value = "";
+  toggleTeacherSelect();
+  saveDB();
+  renderAll();
+}
+
+function exportData() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `siddiqiya-backup-${new Date().toISOString().slice(0,10)}.json`;
+  a.click();
+}
+
+function importData(e) {
+  const file = e.target.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      db = Object.assign(cloneDefault(), JSON.parse(reader.result));
+      saveDB();
+      toggleTeacherSelect();
+      renderAll();
+      alert("ব্যাকআপ রিস্টোর হয়েছে!");
+    } catch (err) {
+      alert("সঠিক ব্যাকআপ ফাইল নয়।");
+    }
+  };
+  reader.readAsText(file);
+}
+
+function renderAll() {
+  const today = new Date().toISOString().slice(0, 10);
+  const totalFee = db.fees.reduce((a, b) => a + b.amount, 0);
+
+  let presentCount = 0;
+  ["1st", "2nd", "3rd"].forEach(s => {
+    const rec = db.attendance[`${today}__${s}`] || {};
+    presentCount += Object.values(rec).filter(v => v === "P").length;
+  });
+
+  document.getElementById("dashStats").innerHTML = `
+    <div class="card"><div class="stat-label">মোট শিক্ষার্থী</div><div class="stat-val">${db.students.length}</div></div>
+    <div class="card"><div class="stat-label">আজকের উপস্থিত (৩ সেশন)</div><div class="stat-val">${presentCount}</div></div>
+    <div class="card"><div class="stat-label">মোট বেতন আদায়</div><div class="stat-val">৳${totalFee}</div></div>
+    <div class="card"><div class="stat-label">হিফজ পড়াশোনা রেকর্ড</div><div class="stat-val">${db.hifz.length}</div></div>
+  `;
+
+  document.getElementById("todaySessionSummary").innerHTML = ["1st", "2nd", "3rd"].map((s, i) => {
+    const rec = db.attendance[`${today}__${s}`] || {};
+    const p = Object.values(rec).filter(v => v === "P").length;
+    const a = Object.values(rec).filter(v => v === "A").length;
+    return `<span class="pill pill-info" style="margin-right:6px;">${i+1}ম সেশন: উপস্থিত ${p}, অনুপস্থিত ${a}</span>`;
+  }).join("");
+
+  document.getElementById("recentAlerts").innerHTML = db.waLogs.slice(0, 5).map(w => `
+    <div style="padding:8px 0; border-bottom:1px solid #e2e8f0; font-size:13px;">
+      <small style="color:#64748b">${w.time}</small><br>${w.text}
+    </div>
+  `).join("") || "<small style='color:#64748b'>এখনো কোনো লগ নেই।</small>";
+
+  const opts = db.students.map(s => `<option value="${s.id}">${s.name} (${s.dept})</option>`).join("");
+  document.getElementById("hifzStudent").innerHTML = opts;
+  document.getElementById("resStudent").innerHTML = opts;
+  document.getElementById("feeStudent").innerHTML = opts;
+
+  document.getElementById("studentTableBody").innerHTML = db.students.map(s => `
+    <tr>
+      <td><strong>${s.name}</strong></td>
+      <td>${s.dept}</td>
+      <td>${s.phone}</td>
+      <td>৳${s.fee}</td>
+      <td><button class="btn-danger btn-sm" onclick="deleteStudent('${s.id}')">মুছুন</button></td>
+    </tr>
+  `).join("");
+
+  renderAttendanceTable();
+
+  document.getElementById("hifzTableBody").innerHTML = db.hifz.map(h => `
+    <tr><td>${h.date}</td><td>${h.studentName}</td><td>${h.type}</td><td>${h.pages}</td><td>${h.note}</td></tr>
+  `).join("");
+
+  document.getElementById("resultTableBody").innerHTML = db.results.map(r => `
+    <tr><td><span class="pill pill-ok">রোল #${r.autoRoll}</span></td><td>${r.studentName}</td><td>${r.exam}</td><td><strong>${r.marks}</strong></td></tr>
+  `).join("");
+
+  document.getElementById("hwList").innerHTML = db.homework.map(h => `
+    <div class="msg-box"><strong>${h.cls}</strong> (${h.date})<br>${h.text}</div>
+  `).join("");
+
+  document.getElementById("feeTableBody").innerHTML = db.fees.map(f => `
+    <tr><td>${f.date}</td><td>${f.studentName}</td><td>${f.receiptNo}</td><td>${f.pageNo}</td><td><strong>৳${f.amount}</strong></td></tr>
+  `).join("");
+
+  document.getElementById("waLogList").innerHTML = db.waLogs.map(w => `
+    <div class="msg-box"><small>${w.time}</small><br>${w.text}</div>
+  `).join("");
+
+  document.getElementById("teacherListBox").innerHTML = db.teachers.map(t => `
+    <div style="padding:6px 0; border-bottom:1px solid #e2e8f0; font-size:13px;">
+      👨‍🏫 <strong>${t.name}</strong> — পিন: <code>${t.pin}</code>
+    </div>
+  `).join("");
+}
+</script>
+</body>
+</html>
